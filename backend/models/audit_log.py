@@ -58,3 +58,4 @@ class AuditLog(Base):
         default=datetime.utcnow,
         nullable=False
     )
+ 

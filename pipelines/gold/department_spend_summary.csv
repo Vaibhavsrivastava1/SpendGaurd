@@ -1,0 +1,6 @@
+department,claim_count,total_spend_inr,average_spend_inr,flagged_claim_count
+Engineering,3973,31613974.03,7957.20,1234
+Finance,4439,34678972.20,7812.34,1361
+HR,3399,25963288.61,7638.51,1046
+Marketing,3525,27216150.02,7720.89,1081
+Sales,4664,38020959.72,8152.01,1400
