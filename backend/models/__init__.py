@@ -6,3 +6,5 @@ from models.flag import Flag
 from models.resolution import Resolution
 from models.user import User
 from models.audit_log import AuditLog
+from .department_summary import DepartmentSpendSummary
+from .data_quality import DataQualityCheck 

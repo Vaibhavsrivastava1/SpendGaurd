@@ -34,7 +34,9 @@ from models import (
     Flag,
     Resolution,
     User,
-    AuditLog
+    AuditLog , 
+    DepartmentSpendSummary,
+    DataQualityCheck
 )
 
 target_metadata = Base.metadata
