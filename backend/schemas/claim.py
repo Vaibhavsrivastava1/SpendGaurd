@@ -28,4 +28,13 @@ class ClaimResponse(BaseModel):
     claim_date: date
     submission_date: date
     status: str
+    employee:EmployeeBriefResponse
     lines: list[ClaimLineResponse]
+class EmployeeBriefResponse(BaseModel):
+    employee_id: int
+    name: str
+    grade: str
+    department: str
+    city_tier: str
+
+    model_config = ConfigDict(from_attributes=True)

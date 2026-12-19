@@ -168,7 +168,8 @@ def import_claims_from_csv(db: Session, csv_content: str):
 def get_claim_by_id(db: Session, claim_id: int):
     statement = (
         select(Claim)
-        .options(selectinload(Claim.lines))
+        .options(selectinload(Claim.lines),
+                 selectinload(Claim.lines))
         .where(Claim.claim_id == claim_id)
     )
 

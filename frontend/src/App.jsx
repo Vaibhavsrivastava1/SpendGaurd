@@ -1,39 +1,53 @@
 
-import { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import ProtectedRoute from "./components/common/ProtectedRoute";
 
-function App() {
-  const [backendStatus, setBackendStatus] = useState("Checking...");
-  const [error, setError] = useState("");
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+import FlagQueue from "./pages/FlagQueue";
+import ClaimInvestigation from "./pages/ClaimInvestigation";
+import ControllerDecisions from "./pages/ControllerDecisions";
 
-  useEffect(() => {
-    fetch("http://127.0.0.1:8000/health")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Backend request failed");
-        }
-        return response.json();
-      })
-      .then((data) => {
-        setBackendStatus(data.status);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setBackendStatus("Disconnected");
-      });
-  }, []);
+function AppRoutes() {
+  const { token } = useAuth();
 
   return (
-    <div style={{ padding: "40px", fontFamily: "Arial" }}>
-      <h1>SpendGuard</h1>
-      <h2>Frontend-Backend Connection</h2>
+    <Routes>
+      <Route
+        path="/login"
+        element={token ? <Navigate to="/" replace /> : <Login />}
+      />
 
-      <p>
-        Backend Status: <strong>{backendStatus}</strong>
-      </p>
+      <Route path="/" element={
+        <ProtectedRoute><Dashboard /></ProtectedRoute>
+      } />
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
-    </div>
+      <Route path="/flags" element={
+        <ProtectedRoute><FlagQueue /></ProtectedRoute>
+      } />
+
+      <Route path="/claims/:claimId" element={
+        <ProtectedRoute><ClaimInvestigation /></ProtectedRoute>
+      } />
+
+      <Route path="/decisions" element={
+        <ProtectedRoute allowedRoles={["APPROVER"]}>
+          <ControllerDecisions />
+        </ProtectedRoute>
+      } />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
