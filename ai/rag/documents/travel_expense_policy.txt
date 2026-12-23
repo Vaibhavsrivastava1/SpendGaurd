@@ -1,0 +1,84 @@
+# SpendGuard — Travel and Expense Policy
+
+**Document ID:** SEP-001  
+**Version:** 1.0  
+**Effective Date:** 1 January 2026  
+**Document Type:** Project-defined policy for SpendGuard demonstration
+
+## 1. Purpose
+
+This policy defines the rules for submitting, reviewing and reimbursing employee business expenses. All employees must follow these requirements when submitting expense claims.
+
+## 2. General Reimbursement Rules
+
+1. Expenses must be incurred for legitimate business purposes.
+2. Employees must submit claims with accurate dates, amounts and expense categories.
+3. Every expense claim must include a valid receipt or supporting invoice.
+4. Personal expenses are not reimbursable.
+5. Duplicate reimbursement for the same transaction is prohibited.
+6. Claims must not be split into multiple submissions to avoid approval thresholds.
+7. Expenses must be submitted within 30 calendar days of the transaction date.
+
+## 3. Meal Expenses
+
+1. Business-related meal expenses are reimbursable within the applicable daily per-diem limit.
+2. The applicable limit depends on employee grade and city tier. Refer to the SpendGuard Per-Diem Table.
+3. Alcoholic beverages are not reimbursable, even when included in a business meal.
+4. Personal meals unrelated to business travel are not reimbursable.
+5. Meal receipts must identify the merchant, transaction date and amount.
+
+## 4. Hotel and Accommodation
+
+1. Hotel expenses are reimbursable only for approved business travel.
+2. Reimbursement must remain within the applicable hotel limit in the Per-Diem Table.
+3. Hotel upgrades and luxury services are not reimbursable unless explicitly approved in advance.
+4. Personal entertainment, minibar purchases and other personal hotel charges are not reimbursable.
+5. Hotel invoices must contain the guest name, stay dates and total amount.
+
+## 5. Transportation
+
+1. Employees should select economical and reasonable transportation options.
+2. Business travel by air, rail or road is reimbursable when supported by valid documentation.
+3. Business-class air travel requires prior approval from the designated controller.
+4. Local transportation used for legitimate business purposes is reimbursable with receipts.
+5. Personal travel, sightseeing and commuting between home and the normal workplace are not reimbursable.
+
+## 6. Weekend and Holiday Expenses
+
+1. Weekend or public-holiday expenses are reimbursable only when associated with a legitimate business requirement.
+2. The employee must provide the business purpose and supporting documentation.
+3. Weekend or holiday transactions may be flagged for additional review. A flag does not automatically mean the claim is invalid.
+
+## 7. Receipt and Documentation Requirements
+
+1. Receipts must be genuine, readable and associated with the claimed transaction.
+2. Altered, reused or fabricated receipts are prohibited.
+3. Missing receipts require a written explanation and controller review.
+4. A receipt may not be used to support multiple reimbursement claims.
+
+## 8. Duplicate and Split Claims
+
+1. Claims with matching or highly similar merchant, date, amount or receipt details may be flagged as potential duplicates.
+2. Potential duplicates must be investigated before a final decision is made.
+3. Multiple expenses related to one transaction must not be divided artificially to bypass approval limits.
+4. Similarity flags are indicators for investigation, not proof of misconduct.
+
+## 9. Exceptions and Approvals
+
+1. Exceptions to this policy require documented approval from an authorized controller.
+2. Approval authority is determined by the SpendGuard Approval Matrix.
+3. An AI-generated recommendation is not an approval.
+4. Only an authorized controller may approve or reject a flagged claim.
+
+## 10. Policy Interpretation
+
+Where a reimbursement limit is required, the Per-Diem Table is the authoritative source.
+
+Where an approval authority is required, the Approval Matrix is the authoritative source.
+
+If a policy question cannot be answered from the available policy documents, the system must report that the information is not available rather than inventing a rule.
+
+---
+
+**End of Document SEP-001**
+

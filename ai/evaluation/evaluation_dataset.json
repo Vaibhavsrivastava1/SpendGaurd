@@ -1,0 +1,119 @@
+[
+  {
+    "id": 1,
+    "question": "What is the meal limit for a G3 employee in Tier 2?",
+    "grade": "G3",
+    "city_tier": "TIER_2",
+    "expected_answer": "1000",
+    "answerable": true,
+    "expected_source": "per_diem_table.csv"
+  },
+  {
+    "id": 2,
+    "question": "What is the hotel limit for a G3 employee in Tier 2?",
+    "grade": "G3",
+    "city_tier": "TIER_2",
+    "expected_answer": "3500",
+    "answerable": true,
+    "expected_source": "per_diem_table.csv"
+  },
+  {
+    "id": 3,
+    "question": "Who has approval authority for an expense of 30000 INR?",
+    "amount_inr": 30000,
+    "expected_answer": "Senior Finance Controller",
+    "answerable": true,
+    "expected_source": "approval_matrix.csv"
+  },
+  {
+    "id": 4,
+    "question": "What additional requirement applies to an expense of 30000 INR?",
+    "amount_inr": 30000,
+    "expected_answer": "Supporting documentation required",
+    "answerable": true,
+    "expected_source": "approval_matrix.csv"
+  },
+  {
+    "id": 5,
+    "question": "What is the meal limit for a G1 employee in Tier 1?",
+    "grade": "G1",
+    "city_tier": "TIER_1",
+    "expected_answer": "800",
+    "answerable": true,
+    "expected_source": "per_diem_table.csv"
+  },
+  {
+    "id": 6,
+    "question": "What is the hotel limit for a G6 employee in Tier 3?",
+    "grade": "G6",
+    "city_tier": "TIER_3",
+    "expected_answer": "6000",
+    "answerable": true,
+    "expected_source": "per_diem_table.csv"
+  },
+  {
+    "id": 7,
+    "question": "Who has approval authority for an expense of 75000 INR?",
+    "amount_inr": 75000,
+    "expected_answer": "Finance Controller",
+    "answerable": true,
+    "expected_source": "approval_matrix.csv"
+  },
+  {
+    "id": 8,
+    "question": "What is the approval authority for an expense of 120000 INR?",
+    "amount_inr": 120000,
+    "expected_answer": "Head of Finance",
+    "answerable": true,
+    "expected_source": "approval_matrix.csv"
+  },
+  {
+    "id": 9,
+    "question": "Within how many days must employees submit expense claims?",
+    "expected_answer": "30 calendar days",
+    "answerable": true,
+    "expected_source": "travel_expense_policy.txt"
+  },
+  {
+    "id": 10,
+    "question": "Are alcoholic beverages reimbursable?",
+    "expected_answer": "No",
+    "answerable": true,
+    "expected_source": "travel_expense_policy.txt"
+  },
+  {
+    "id": 11,
+    "question": "Can claims be split to avoid approval thresholds?",
+    "expected_answer": "No",
+    "answerable": true,
+    "expected_source": "travel_expense_policy.txt"
+  },
+  {
+    "id": 12,
+    "question": "Are personal commuting expenses reimbursable?",
+    "expected_answer": "No",
+    "answerable": true,
+    "expected_source": "travel_expense_policy.txt"
+  },
+  {
+    "id": 13,
+    "question": "What is the company's annual employee bonus?",
+    "expected_answer": null,
+    "answerable": false,
+    "expected_source": null
+  },
+  {
+    "id": 14,
+    "question": "Which health insurance provider does the company use?",
+    "expected_answer": null,
+    "answerable": false,
+    "expected_source": null
+  },
+  {
+    "id": 15,
+    "question": "What is the company's office rent in Lucknow?",
+    "expected_answer": null,
+    "answerable": false,
+    "expected_source": null
+  }
+]

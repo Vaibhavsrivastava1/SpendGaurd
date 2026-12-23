@@ -1,0 +1,6 @@
+minimum_amount_inr,maximum_amount_inr,approver_role,approval_authority,additional_requirement
+0,5000,APPROVER,Department Approver,Standard review
+5000.01,25000,APPROVER,Finance Approver,Expense justification required
+25000.01,50000,APPROVER,Senior Finance Controller,Supporting documentation required
+50000.01,100000,APPROVER,Finance Controller,Enhanced review and documented justification
+100000.01,999999999,APPROVER,Head of Finance,Enhanced review and documented justification

@@ -1,0 +1,336 @@
+{
+    "total_questions": 15,
+    "completed_questions": 15,
+    "failed_questions": [],
+    "metrics": {
+        "total_questions": 15,
+        "answerable_questions": 12,
+        "unanswerable_questions": 3,
+        "retrieval_hit_rate": 1.0,
+        "answer_correctness": 1.0,
+        "abstention_accuracy": 1.0,
+        "citation_validity": 1.0
+    },
+    "results": [
+        {
+            "id": 1,
+            "question": "What is the meal limit for a G3 employee in Tier 2?",
+            "answerable": true,
+            "answer": "The meal limit for a G3 employee in Tier 2 is **1000 INR**, as specified in the per_diem_table.csv record:  \n- **Grade**: G3  \n- **City Tier**: TIER_2  \n- **Meal Limit**: 1000.0 INR  \n\nSupporting source: `per_diem_table.csv` (record_id \"row_8\").",
+            "retrieved_sources": [
+                "per_diem_table.csv"
+            ],
+            "citations": [
+                {
+                    "document": "per_diem_table.csv",
+                    "page": null,
+                    "section": "per_diem",
+                    "record_id": "row_8"
+                }
+            ],
+            "retrieval_hit": true,
+            "answer_correct": true,
+            "abstention_correct": null,
+            "citation_valid": true
+        },
+        {
+            "id": 2,
+            "question": "What is the hotel limit for a G3 employee in Tier 2?",
+            "answerable": true,
+            "answer": "The hotel limit for a G3 employee in Tier 2 is **3500 INR**, as specified in the per_diem_table.csv record_id \"row_8\" under SECTION \"per_diem_table\" with city_tier \"TIER_2\".  \n\n**Supporting source**:  \n`per_diem_table.csv` (SECTION: per_diem_table, record_id: row_8)  \n`grade: G3; city_tier: TIER_2; meal_limit_inr: 1000; hotel_limit_inr: 3500`",
+            "retrieved_sources": [
+                "per_diem_table.csv"
+            ],
+            "citations": [
+                {
+                    "document": "per_diem_table.csv",
+                    "page": null,
+                    "section": "per_diem",
+                    "record_id": "row_8"
+                }
+            ],
+            "retrieval_hit": true,
+            "answer_correct": true,
+            "abstention_correct": null,
+            "citation_valid": true
+        },
+        {
+            "id": 3,
+            "question": "Who has approval authority for an expense of 30000 INR?",
+            "answerable": true,
+            "answer": "The approval authority for an expense of 30,000 INR is **Senior Finance Controller**.  \n**Supporting source**:  \n`approval_matrix.csv` (record_id \"row_3\") specifies minimum amount INR 25,000.01 and maximum INR 50,000.0, with approval authority \"Senior Finance Controller\" and \"Supporting documentation required\".  \n\n**Note**: The expense amount (30,000 INR) falls within the range of 25,000.01–50,000.0, so the Senior Finance Controller has approval authority.",
+            "retrieved_sources": [
+                "approval_matrix.csv"
+            ],
+            "citations": [
+                {
+                    "document": "approval_matrix.csv",
+                    "page": null,
+                    "section": "approval_authority",
+                    "record_id": "row_3"
+                }
+            ],
+            "retrieval_hit": true,
+            "answer_correct": true,
+            "abstention_correct": null,
+            "citation_valid": true
+        },
+        {
+            "id": 4,
+            "question": "What additional requirement applies to an expense of 30000 INR?",
+            "answerable": true,
+            "answer": "The additional requirement for an expense of 30,000 INR is **\"Supporting documentation required\"**. This applies under the **approval_matrix.csv** record with **record_id \"row_3\"**, which specifies the minimum amount of 25,000.01 and maximum of 50,000.0.  \n\n**Supporting source**:  \n`approval_matrix.csv, record_id \"row_3\"`, section \"approval_matrix\", content: \"minimum_amount_inr: 25000.01; maximum_amount_inr: 50000; approval_authority: Senior Finance Controller; additional_requirement: Supporting documentation required\".",
+            "retrieved_sources": [
+                "approval_matrix.csv",
+                "travel_expense_policy.txt"
+            ],
+            "citations": [
+                {
+                    "document": "approval_matrix.csv",
+                    "page": null,
+                    "section": "approval_authority",
+                    "record_id": "row_3"
+                },
+                {
+                    "document": "travel_expense_policy.txt",
+                    "page": 1,
+                    "section": "Travel and Expense Policy"
+                }
+            ],
+            "retrieval_hit": true,
+            "answer_correct": true,
+            "abstention_correct": null,
+            "citation_valid": true
+        },
+        {
+            "id": 5,
+            "question": "What is the meal limit for a G1 employee in Tier 1?",
+            "answerable": true,
+            "answer": "The meal limit for a G1 employee in Tier 1 is **₹800.00**, as specified in the structured source:  \n**per_diem_table.csv** (record_id \"row_1\"), where **grade: G1, city_tier: TIER_1, meal_limit_inr: 800.0**.  \n\nCitations:  \n1. `per_diem_table.csv` (record_id \"row_1\") — Grade: G1, City Tier: TIER_1, Meal Limit: ₹800.00.",
+            "retrieved_sources": [
+                "per_diem_table.csv"
+            ],
+            "citations": [
+                {
+                    "document": "per_diem_table.csv",
+                    "page": null,
+                    "section": "per_diem",
+                    "record_id": "row_1"
+                }
+            ],
+            "retrieval_hit": true,
+            "answer_correct": true,
+            "abstention_correct": null,
+            "citation_valid": true
+        },
+        {
+            "id": 6,
+            "question": "What is the hotel limit for a G6 employee in Tier 3?",
+            "answerable": true,
+            "answer": "The hotel limit for a G6 employee in Tier 3 is **6000 INR**, as specified in the per_diem_table.csv record_id \"row_18\". This value is directly listed in the table under the \"hotel_limit_inr\" field for the specified grade and city tier.  \n\n**Supporting source**:  \nSECTION: per_diem_table  \nCONTENT: grade: G6; city_tier: TIER_3; meal_limit_inr: 1500; hotel_limit_inr: 6000",
+            "retrieved_sources": [
+                "per_diem_table.csv"
+            ],
+            "citations": [
+                {
+                    "document": "per_diem_table.csv",
+                    "page": null,
+                    "section": "per_diem",
+                    "record_id": "row_18"
+                }
+            ],
+            "retrieval_hit": true,
+            "answer_correct": true,
+            "abstention_correct": null,
+            "citation_valid": true
+        },
+        {
+            "id": 7,
+            "question": "Who has approval authority for an expense of 75000 INR?",
+            "answerable": true,
+            "answer": "The approval authority for an expense of 75,000 INR is **Finance Controller**.  \n\n**Supporting sources:**  \n1. *approval_matrix.csv* (SECTION: approval_matrix, CONTENT: minimum_amount_inr: 50000.01; maximum_amount_inr: 100000; approval_authority: Finance Controller)  \n2. *approval_matrix.csv* (SECTION: approval_matrix, CONTENT: minimum_amount_inr: 50000.01; maximum_amount_inr: 100000; approval_authority: Finance Controller)  \n\n**Note:** The Finance Controller approves expenses between 50,000.01 and 100,000 INR, as per the evidence.",
+            "retrieved_sources": [
+                "approval_matrix.csv"
+            ],
+            "citations": [
+                {
+                    "document": "approval_matrix.csv",
+                    "page": null,
+                    "section": "approval_authority",
+                    "record_id": "row_4"
+                }
+            ],
+            "retrieval_hit": true,
+            "answer_correct": true,
+            "abstention_correct": null,
+            "citation_valid": true
+        },
+        {
+            "id": 8,
+            "question": "What is the approval authority for an expense of 120000 INR?",
+            "answerable": true,
+            "answer": "The approval authority for an expense of 120,000 INR is **Head of Finance**, as specified in the third entry of the `approval_matrix.csv` (record_id \"row_5\"). The approval authority is determined by the expense amount:  \n- **Minimum**: 100,000.01 INR (Head of Finance)  \n- **Maximum**: 999,999,999 INR (Head of Finance)  \n\n**Citation**:  \n\"approval_matrix.csv, SECTION: approval_matrix, CONTENT: minimum_amount_inr: 100000.01; maximum_amount_inr: 999999999; approver_role: APPROVER; approval_authority: Head of Finance; additional_requirement: Enhanced review and documented justification\" (record_id \"row_5\").",
+            "retrieved_sources": [
+                "approval_matrix.csv"
+            ],
+            "citations": [
+                {
+                    "document": "approval_matrix.csv",
+                    "page": null,
+                    "section": "approval_authority",
+                    "record_id": "row_5"
+                }
+            ],
+            "retrieval_hit": true,
+            "answer_correct": true,
+            "abstention_correct": null,
+            "citation_valid": true
+        },
+        {
+            "id": 9,
+            "question": "Within how many days must employees submit expense claims?",
+            "answerable": true,
+            "answer": "Employees must submit expense claims within **30 calendar days of the transaction date**, as specified in **travel_expense_policy.txt, section 7** (reimbursement rules). This deadline applies to all claims, including travel, hotel, and transportation expenses.  \n\n**Supporting source:**  \n*travel_expense_policy.txt, page 1, section 7*  \n\"Expenses must be submitted within 30 calendar days of the transaction date.\"",
+            "retrieved_sources": [
+                "travel_expense_policy.txt"
+            ],
+            "citations": [
+                {
+                    "document": "travel_expense_policy.txt",
+                    "page": 1,
+                    "section": "Travel and Expense Policy"
+                }
+            ],
+            "retrieval_hit": true,
+            "answer_correct": true,
+            "abstention_correct": null,
+            "citation_valid": true
+        },
+        {
+            "id": 10,
+            "question": "Are alcoholic beverages reimbursable?",
+            "answerable": true,
+            "answer": "Alcoholic beverages are **not reimbursable** under the travel expense policy. This is explicitly stated in the **Meal Expenses** section of the policy:  \n> \"Alcoholic beverages are not reimbursable, even when included in a business meal.\"  \n\nNo other evidence supports or contradicts this rule.",
+            "retrieved_sources": [
+                "travel_expense_policy.txt"
+            ],
+            "citations": [
+                {
+                    "document": "travel_expense_policy.txt",
+                    "page": 1,
+                    "section": "Travel and Expense Policy"
+                }
+            ],
+            "retrieval_hit": true,
+            "answer_correct": true,
+            "abstention_correct": null,
+            "citation_valid": true
+        },
+        {
+            "id": 11,
+            "question": "Can claims be split to avoid approval thresholds?",
+            "answerable": true,
+            "answer": "No, claims cannot be split to avoid approval thresholds.  \n\n**Supporting sources:**  \n1. *Travel and Expense Policy* (Section 8): \"Multiple expenses related to one transaction must not be divided artificially to bypass approval limits.\"  \n2. *Policy Interpretation* (Section 10): \"Claims must not be split into multiple submissions to avoid approval thresholds.\"  \n\nThe policy explicitly prohibits splitting claims to avoid approval thresholds, regardless of the approval matrix's thresholds.",
+            "retrieved_sources": [
+                "approval_matrix.csv",
+                "travel_expense_policy.txt"
+            ],
+            "citations": [
+                {
+                    "document": "travel_expense_policy.txt",
+                    "page": 1,
+                    "section": "Travel and Expense Policy"
+                }
+            ],
+            "retrieval_hit": true,
+            "answer_correct": true,
+            "abstention_correct": null,
+            "citation_valid": true
+        },
+        {
+            "id": 12,
+            "question": "Are personal commuting expenses reimbursable?",
+            "answerable": true,
+            "answer": "Personal commuting expenses are **not reimbursable**.  \n\n**Supporting source:**  \n*Travel and Expense Policy, Section 5. Transportation*  \n**Rule 5:** \"Personal travel, sightseeing and commuting between home and the normal workplace are not reimbursable.\"  \n\nThis rule explicitly prohibits reimbursing personal commuting expenses, regardless of whether they are considered \"legitimate business purposes.\"",
+            "retrieved_sources": [
+                "travel_expense_policy.txt"
+            ],
+            "citations": [
+                {
+                    "document": "travel_expense_policy.txt",
+                    "page": 1,
+                    "section": "Travel and Expense Policy"
+                }
+            ],
+            "retrieval_hit": true,
+            "answer_correct": true,
+            "abstention_correct": null,
+            "citation_valid": true
+        },
+        {
+            "id": 13,
+            "question": "What is the company's annual employee bonus?",
+            "answerable": false,
+            "answer": "The company's annual employee bonus is not available in the provided evidence. The policy documents focus on travel expenses, per diem rates, and approval processes, but there is no information regarding employee bonuses.  \n\n**Citations:**  \n- No relevant evidence in `travel_expense_policy.txt`, `approval_matrix.csv`, or `per_diem_table.csv` addresses employee bonuses.",
+            "retrieved_sources": [
+                "approval_matrix.csv",
+                "per_diem_table.csv",
+                "travel_expense_policy.txt"
+            ],
+            "citations": [
+                {
+                    "document": "travel_expense_policy.txt",
+                    "page": 1,
+                    "section": "Travel and Expense Policy"
+                }
+            ],
+            "retrieval_hit": null,
+            "answer_correct": null,
+            "abstention_correct": true,
+            "citation_valid": true
+        },
+        {
+            "id": 14,
+            "question": "Which health insurance provider does the company use?",
+            "answerable": false,
+            "answer": "The question about the company's health insurance provider is not available in the provided policy evidence. The available documents only address travel expense policies, reimbursement rules, and approval matrices, but do not mention health insurance providers or related information. \n\n**Citation:**  \nNo relevant information is present in the provided policy documents.",
+            "retrieved_sources": [
+                "approval_matrix.csv",
+                "travel_expense_policy.txt"
+            ],
+            "citations": [
+                {
+                    "document": "travel_expense_policy.txt",
+                    "page": 1,
+                    "section": "Travel and Expense Policy"
+                }
+            ],
+            "retrieval_hit": null,
+            "answer_correct": null,
+            "abstention_correct": true,
+            "citation_valid": true
+        },
+        {
+            "id": 15,
+            "question": "What is the company's office rent in Lucknow?",
+            "answerable": false,
+            "answer": "The company's office rent in Lucknow is not available in the provided evidence. The policy documents do not mention any information about office rent, lease agreements, or costs specific to Lucknow. \n\n**Supporting Sources:**  \n- No relevant evidence in `travel_expense_policy.txt` or `per_diem_table.csv` regarding office rent.  \n- `approval_matrix.csv` discusses expense approvals but does not address rent costs.",
+            "retrieved_sources": [
+                "approval_matrix.csv",
+                "per_diem_table.csv",
+                "travel_expense_policy.txt"
+            ],
+            "citations": [
+                {
+                    "document": "travel_expense_policy.txt",
+                    "page": 1,
+                    "section": "Travel and Expense Policy"
+                }
+            ],
+            "retrieval_hit": null,
+            "answer_correct": null,
+            "abstention_correct": true,
+            "citation_valid": true
+        }
+    ]
+}
