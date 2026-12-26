@@ -2,7 +2,7 @@
 from sqlalchemy import String, Integer, Numeric
 from sqlalchemy.orm import Mapped, mapped_column
 
-from backend.database import Base
+from database import Base
 
 
 class DepartmentSpendSummary(Base):

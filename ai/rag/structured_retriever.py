@@ -1,8 +1,8 @@
 
 from sqlalchemy import select
 
-from backend.database import SessionLocal
-from backend.models.policy_chunk import PolicyChunk
+from database import SessionLocal
+from models.policy_chunk import PolicyChunk
 
 
 def get_per_diem(grade: str, city_tier: str) -> dict | None:

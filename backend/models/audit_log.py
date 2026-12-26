@@ -9,10 +9,7 @@ from sqlalchemy import (
 
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
-
-from backend.database import Base
-
-
+from database import Base
 class AuditLog(Base):
     __tablename__ = "audit_log"
 

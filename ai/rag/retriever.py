@@ -1,8 +1,8 @@
 
 from sqlalchemy import select
 
-from backend.database import SessionLocal
-from backend.models.policy_chunk import PolicyChunk
+from database import SessionLocal
+from models.policy_chunk import PolicyChunk
 from ai.rag.embeddings import generate_embedding
 
 

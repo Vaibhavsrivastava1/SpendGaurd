@@ -5,6 +5,7 @@ from routers.flags import router as flags_router
 from routers.dashboard import router  as dashboard_router
 from routers.resolution import router as resolution_router
 from routers.auth import router as auth_router
+from routers.ai import router as ai_router
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi import HTTPException
@@ -52,6 +53,7 @@ app.include_router(flags_router)
 app.include_router(resolution_router)
 app.include_router(auth_router)
 app.include_router(dashboard_router)
+app.include_router(ai_router)
 
 
 

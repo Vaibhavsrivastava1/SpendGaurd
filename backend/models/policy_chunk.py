@@ -3,7 +3,7 @@ from sqlalchemy import Column, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from pgvector.sqlalchemy import Vector
 
-from backend.database import Base
+from database import Base
 
 
 class PolicyChunk(Base):
