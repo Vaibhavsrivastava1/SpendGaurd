@@ -292,9 +292,9 @@ def build_factual_report(evidence: dict, analysis: str) -> str:
     return "\n".join(lines)
 
 
-def build_audit_graph(actor_user_id: int):
+def build_audit_graph(actor_user_id: int, include_employee_history: bool = False, allow_draft_resolution: bool = False):
 
-    tools = get_agent_tools(actor_user_id)
+    tools = get_agent_tools(actor_user_id , include_employee_history=include_employee_history,allow_draft_resolution=allow_draft_resolution)
     tools_by_name = {tool.name: tool for tool in tools}
 
     llm_with_tools = get_llm_with_tools(tools)

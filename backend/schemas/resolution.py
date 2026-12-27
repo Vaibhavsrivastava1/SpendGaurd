@@ -1,6 +1,8 @@
-from pydantic import BaseModel, Field
+
 from datetime import datetime
-from pydantic import ConfigDict
+from typing import Literal
+
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class ResolutionResponse(BaseModel):
@@ -8,24 +10,38 @@ class ResolutionResponse(BaseModel):
 
     resolution_id: int
     flag_id: int
-    recommended_action: str
-    status: str
+    recommended_action: Literal[
+        "APPROVE",
+        "REJECT",
+        "INFO_REQUESTED",
+    ]
+    status: Literal[
+        "PENDING",
+        "APPROVED",
+        "REJECTED",
+        "INFO_REQUESTED",
+    ]
     draft_reason: str
     created_at: datetime
 
+
 class ResolutionDraftRequest(BaseModel):
-    recommended_action: str = Field(
-        ...,
-        pattern="^(APPROVE|REQUEST_INFORMATION|REJECT)$"
-    )
+    recommended_action: Literal[
+        "APPROVE",
+        "REJECT",
+        "INFO_REQUESTED",
+    ]
+
     draft_reason: str = Field(
         ...,
         min_length=10,
-        max_length=2000
+        max_length=2000,
     )
 
+
 class ResolutionDecisionRequest(BaseModel):
-    decision: str = Field(
-        ...,
-        pattern="^(APPROVED|REJECTED|INFO_REQUESTED)$"
-    )    
+    decision: Literal[
+        "APPROVED",
+        "REJECTED",
+        "INFO_REQUESTED",
+    ]

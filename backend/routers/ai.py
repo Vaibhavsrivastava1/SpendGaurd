@@ -3,11 +3,13 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-
-from models import User
-from dependencies import get_current_user
-from ai.agent.graph import build_audit_graph
+from sqlalchemy.orm import Session
 from langchain_core.messages import HumanMessage
+
+from models import User, Claim
+from dependencies import get_current_user, get_db
+from ai.agent.graph import build_audit_graph
+
 
 logger = logging.getLogger(__name__)
 
@@ -24,19 +26,23 @@ class InvestigationRequest(BaseModel):
             "Retrieve its claim details and associated flags. "
             "Convert its expense amounts into INR. "
             "Search relevant expense policies. "
-            "Do NOT retrieve employee history or other claims. "
-            "Do NOT create a resolution."
+            "Do not invent information. "
+            "Do not approve or reject the claim."
         ),
         min_length=10,
         max_length=2000
     )
+
+    include_employee_history: bool = False
+    allow_draft_resolution: bool = False
 
 
 @router.post("/investigate/{claim_id}")
 def investigate_claim(
     claim_id: int,
     request: InvestigationRequest = InvestigationRequest(),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
     if claim_id <= 0:
         raise HTTPException(
@@ -44,10 +50,53 @@ def investigate_claim(
             detail="Invalid claim ID"
         )
 
+    claim = db.get(Claim, claim_id)
+
+    if claim is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Claim not found"
+        )
+
+    # USER accounts can access only their own claims.
+    if current_user.role == "USER":
+
+        if current_user.employee_id is None:
+            raise HTTPException(
+                status_code=403,
+                detail="Your account is not linked to an employee"
+            )
+
+        if claim.employee_id != current_user.employee_id:
+            raise HTTPException(
+                status_code=403,
+                detail="You can only investigate your own claims"
+            )
+
+    # APPROVER accounts can access claims across employees.
+    elif current_user.role != "APPROVER":
+        raise HTTPException(
+            status_code=403,
+            detail="You do not have permission to investigate claims"
+        )
+
+    # Only explicitly requested capabilities are enabled.
+    include_employee_history = request.include_employee_history
+
+    allow_draft_resolution = request.allow_draft_resolution
+
+    # Resolution drafting is restricted to APPROVER accounts.
+    if allow_draft_resolution and current_user.role != "APPROVER":
+        raise HTTPException(
+            status_code=403,
+            detail="Only approvers can draft resolutions"
+        )
+
     try:
-        # Build the existing LangGraph agent for this authenticated user.
         graph = build_audit_graph(
-            actor_user_id=current_user.user_id
+            actor_user_id=current_user.user_id,
+            include_employee_history=include_employee_history,
+            allow_draft_resolution=allow_draft_resolution,
         )
 
         initial_state = {
@@ -59,9 +108,16 @@ def investigate_claim(
                     Instructions:
                     {request.instructions}
 
-                    Do not invent information.
-                    Do not create a resolution.
-                    Do not approve or reject the claim.
+                    Employee history requested:
+                    {include_employee_history}
+
+                    Resolution drafting explicitly enabled:
+                    {allow_draft_resolution}
+
+                    Never invent information.
+                    Never approve or reject a claim.
+                    Any resolution must remain a recommendation
+                    for an authorized human controller.
                     """
                 )
             ],
@@ -97,6 +153,8 @@ def investigate_claim(
             "success": True,
             "claim_id": claim_id,
             "investigated_by": current_user.user_id,
+            "employee_history_included": include_employee_history,
+            "resolution_drafting_enabled": allow_draft_resolution,
             "report": final_message.content,
             "tool_results": result.get("tool_results", []),
             "tool_rounds": result.get("tool_rounds", 0),

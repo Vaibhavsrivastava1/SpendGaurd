@@ -5,11 +5,16 @@ from ai.tools.claim_tools import get_claim as fetch_claim
 from ai.tools.employee_tools import (
     get_employee_history as fetch_employee_history,
 )
+from ai.tools.resolution_tools import draft_resolution as create_draft_resolution
 from ai.tools.policy_tools import search_policy as fetch_policy
 from ai.tools.currency_tools import convert_to_inr
 
 
-def get_agent_tools(actor_user_id: int ,include_employee_history: bool = False):
+def get_agent_tools(
+    actor_user_id: int,
+    include_employee_history: bool = False,
+    allow_draft_resolution: bool = False,
+):
     """
     Register tools for the SpendGuard Audit Agent.
 
@@ -39,9 +44,8 @@ def get_agent_tools(actor_user_id: int ,include_employee_history: bool = False):
         expense line items and associated flags.
         """
 
-        result = fetch_claim(claim_id)
+        result = fetch_claim(claim_id, actor_user_id)
 
-        # Reset previous investigation context.
         investigation_context.update({
             "claim": None,
             "employee": None,
@@ -88,7 +92,10 @@ def get_agent_tools(actor_user_id: int ,include_employee_history: bool = False):
                 "error": "Employee ID does not match the investigated claim."
             }
 
-        return fetch_employee_history(employee_id)
+        return fetch_employee_history(
+            employee_id=employee_id,
+            actor_user_id=actor_user_id,
+        )
 
     # --------------------------------------------------
     # 3. SEARCH POLICY
@@ -98,9 +105,6 @@ def get_agent_tools(actor_user_id: int ,include_employee_history: bool = False):
     def search_policy(query: str) -> dict:
         """
         Search expense policies using verified employee attributes.
-
-        Grade and city tier are obtained from the database.
-        The LLM cannot supply or override these attributes.
         """
 
         employee = investigation_context["employee"]
@@ -112,14 +116,14 @@ def get_agent_tools(actor_user_id: int ,include_employee_history: bool = False):
             }
 
         return fetch_policy(
-        query=(
+            query=(
                 f"Expense reimbursement policy for {query}. "
                 f"Employee grade: {employee['grade']}. "
                 f"City tier: {employee['city_tier']}. "
                 "Check hotel limit, meal limit, accommodation limit, "
                 "transport reimbursement limits and eligibility rules."
             ),
-          grade=employee["grade"],
+            grade=employee["grade"],
             city_tier=employee["city_tier"],
             amount_inr=None,
         )
@@ -136,9 +140,7 @@ def get_agent_tools(actor_user_id: int ,include_employee_history: bool = False):
         """
         Convert an actual claim line-item amount into INR.
 
-        Amount and currency must exactly match a retrieved
-        line item. Conversion is performed by deterministic
-        Python logic, never by the LLM.
+        Amount and currency must match a retrieved line item.
         """
 
         line_items = investigation_context["line_items"]
@@ -172,7 +174,6 @@ def get_agent_tools(actor_user_id: int ,include_employee_history: bool = False):
 
         line_id = matching_line["line_id"]
 
-        # Avoid unnecessary repeated conversions.
         if line_id in investigation_context["conversions"]:
             return investigation_context["conversions"][line_id]
 
@@ -187,6 +188,59 @@ def get_agent_tools(actor_user_id: int ,include_employee_history: bool = False):
         return result
 
     # --------------------------------------------------
+    # 5. DRAFT RESOLUTION
+    # --------------------------------------------------
+
+    @tool
+    def draft_resolution(
+        flag_id: int,
+        recommended_action: str,
+        draft_reason: str,
+    ) -> dict:
+        """
+        Create a pending recommendation for an OPEN flag
+        belonging to the currently investigated claim.
+
+        This tool cannot approve or reject a claim.
+        Final decisions belong to an authorized controller.
+        """
+
+        if investigation_context["claim"] is None:
+            return {
+                "success": False,
+                "error": "Retrieve a claim before drafting a resolution."
+            }
+
+        flags = investigation_context["flags"]
+
+        matching_flag = next(
+            (
+                flag for flag in flags
+                if flag["flag_id"] == flag_id
+            ),
+            None,
+        )
+
+        if matching_flag is None:
+            return {
+                "success": False,
+                "error": "Flag does not belong to the investigated claim."
+            }
+
+        if matching_flag["status"] != "OPEN":
+            return {
+                "success": False,
+                "error": "Only open flags can receive recommendations."
+            }
+
+        return create_draft_resolution(
+            flag_id=flag_id,
+            recommended_action=recommended_action,
+            draft_reason=draft_reason,
+            actor_user_id=actor_user_id,
+        )
+
+    # --------------------------------------------------
     # REGISTER INVESTIGATION TOOLS
     # --------------------------------------------------
 
@@ -198,5 +252,8 @@ def get_agent_tools(actor_user_id: int ,include_employee_history: bool = False):
 
     if include_employee_history:
         tools.append(get_employee_history)
+
+    if allow_draft_resolution:
+        tools.append(draft_resolution)
 
     return tools

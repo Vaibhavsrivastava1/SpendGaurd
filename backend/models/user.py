@@ -1,5 +1,5 @@
 
-from sqlalchemy import String, CheckConstraint
+from sqlalchemy import String, CheckConstraint ,ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -35,4 +35,9 @@ class User(Base):
         String(20),
         nullable=False,
         default="USER"
+    )
+    employee_id: Mapped[int | None] = mapped_column(
+    ForeignKey("employees.employee_id"),
+    nullable=True,
+    index=True
     )
