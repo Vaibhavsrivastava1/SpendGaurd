@@ -92,9 +92,19 @@ def get_agent_tools(
                 "error": "Employee ID does not match the investigated claim."
             }
 
+        categories = [
+        line.get("category")
+        for line in investigation_context["line_items"]
+        if line.get("category")
+    ]
+
+        relevant_category = categories[0] if categories else None
+
         return fetch_employee_history(
             employee_id=employee_id,
             actor_user_id=actor_user_id,
+            relevant_category=relevant_category,
+            limit=5,
         )
 
     # --------------------------------------------------

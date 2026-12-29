@@ -1,6 +1,5 @@
 
 import json
-from typing import Any
 
 from langchain_core.messages import (
     AIMessage,
@@ -16,6 +15,7 @@ from ai.agent.tools import get_agent_tools
 
 
 MAX_TOOL_ROUNDS = 8
+
 
 SYSTEM_PROMPT = """
 You are SpendGuard, an AI-powered corporate expense audit assistant.
@@ -34,10 +34,19 @@ RULES:
 9. Never approve or reject claims automatically.
 10. Never create resolutions unless explicitly requested.
 11. Final decisions must be made by an authorized human controller.
+12. Do not repeatedly call a tool with identical arguments.
+13. If a tool fails, explain the evidence limitation.
+14. If the tool limit is reached, finish with available evidence
+    and clearly mark the investigation as incomplete.
 
-When all requested investigation steps are complete, provide a concise response.
+When all requested investigation steps are complete,
+provide a concise response.
 """
 
+
+# ==========================================================
+# 1. VERIFIED EVIDENCE EXTRACTION
+# ==========================================================
 
 def build_verified_evidence(tool_results: list[dict]) -> dict:
     """
@@ -53,26 +62,33 @@ def build_verified_evidence(tool_results: list[dict]) -> dict:
         "employee_history": "Not retrieved",
         "policy_sources": [],
         "structured_policy": {},
+        "policy_search_performed": False,
+        "policy_search_successful": False,
     }
 
     for item in tool_results:
 
-        if not item.get("success"):
-            continue
-
         name = item.get("tool_name")
         result = item.get("result", {})
+
+        if name == "search_policy":
+            evidence["policy_search_performed"] = True
+
+        if not item.get("success"):
+            continue
 
         if not isinstance(result, dict) or not result.get("success"):
             continue
 
         if name == "get_claim":
+
             evidence["claim"] = result.get("claim")
             evidence["employee"] = result.get("employee")
             evidence["line_items"] = result.get("line_items", [])
             evidence["flags"] = result.get("flags", [])
 
         elif name == "convert_expense_to_inr":
+
             evidence["conversions"].append({
                 "original_amount": result.get("original_amount"),
                 "original_currency": result.get("original_currency"),
@@ -82,12 +98,17 @@ def build_verified_evidence(tool_results: list[dict]) -> dict:
             })
 
         elif name == "get_employee_history":
+
             evidence["employee_history"] = result
 
         elif name == "search_policy":
+
+            evidence["policy_search_successful"] = True
+
             policy = result.get("evidence", {})
 
             for source in policy.get("semantic_results", []):
+
                 metadata = source.get("metadata", {})
 
                 evidence["policy_sources"].append({
@@ -105,10 +126,18 @@ def build_verified_evidence(tool_results: list[dict]) -> dict:
     return evidence
 
 
-def build_factual_report(evidence: dict, analysis: str) -> str:
+# ==========================================================
+# 2. FACTUAL REPORT GENERATION
+# ==========================================================
+
+def build_factual_report(
+    evidence: dict,
+    analysis: str,
+    incomplete: bool = False,
+) -> str:
     """
-    Build factual report sections using Python.
-    The LLM provides only investigation interpretation.
+    Generate a factual report using verified tool evidence.
+    LLM output is restricted to investigation interpretation.
     """
 
     claim = evidence.get("claim") or {}
@@ -117,6 +146,22 @@ def build_factual_report(evidence: dict, analysis: str) -> str:
     lines = [
         "# SpendGuard Audit Investigation",
         "",
+    ]
+
+    if incomplete:
+
+        lines.extend([
+            "WARNING: INCOMPLETE INVESTIGATION",
+            "The agent reached its tool-call limit. Findings below "
+            "use only the evidence successfully retrieved so far.",
+            "",
+        ])
+
+    # ------------------------------------------------------
+    # CLAIM OVERVIEW
+    # ------------------------------------------------------
+
+    lines.extend([
         "## 1. Claim Overview",
         f"- Claim ID: {claim.get('claim_id', 'Not available')}",
         f"- Employee ID: {claim.get('employee_id', 'Not available')}",
@@ -124,18 +169,31 @@ def build_factual_report(evidence: dict, analysis: str) -> str:
         f"- Submission Date: {claim.get('submission_date', 'Not available')}",
         f"- Status: {claim.get('status', 'Not available')}",
         "",
+    ])
+
+    # ------------------------------------------------------
+    # EMPLOYEE INFORMATION
+    # ------------------------------------------------------
+
+    lines.extend([
         "## 2. Employee Information",
         f"- Name: {employee.get('name', 'Not available')}",
         f"- Grade: {employee.get('grade', 'Not available')}",
         f"- Department: {employee.get('department', 'Not available')}",
         f"- City Tier: {employee.get('city_tier', 'Not available')}",
         "",
-        "## 3. Expense Analysis",
-    ]
+    ])
+
+    # ------------------------------------------------------
+    # EXPENSE ANALYSIS
+    # ------------------------------------------------------
+
+    lines.append("## 3. Expense Analysis")
 
     conversions = evidence.get("conversions", [])
 
     for line in evidence.get("line_items", []):
+
         lines.extend([
             f"- Merchant: {line.get('merchant', 'Not available')}",
             f"- Category: {line.get('category', 'Not available')}",
@@ -156,6 +214,7 @@ def build_factual_report(evidence: dict, analysis: str) -> str:
         )
 
         if matching_conversion:
+
             lines.append(
                 f"- Converted Amount: "
                 f"{matching_conversion.get('amount_inr')} INR"
@@ -163,9 +222,14 @@ def build_factual_report(evidence: dict, analysis: str) -> str:
 
         lines.append("")
 
+    # ------------------------------------------------------
+    # DETECTED FLAGS
+    # ------------------------------------------------------
+
     lines.append("## 4. Detected Flags")
 
     for flag in evidence.get("flags", []):
+
         lines.extend([
             f"- Flag ID: {flag.get('flag_id', 'Not available')}",
             f"- Rule: {flag.get('rule_code', 'Not available')}",
@@ -176,6 +240,10 @@ def build_factual_report(evidence: dict, analysis: str) -> str:
             "",
         ])
 
+    # ------------------------------------------------------
+    # EMPLOYEE HISTORY
+    # ------------------------------------------------------
+
     lines.extend([
         "## 5. Employee History",
         "",
@@ -184,9 +252,18 @@ def build_factual_report(evidence: dict, analysis: str) -> str:
     history = evidence.get("employee_history")
 
     if isinstance(history, dict):
-        lines.append(json.dumps(history, indent=2, default=str))
+
+        lines.append(
+            json.dumps(history, indent=2, default=str)
+        )
+
     else:
+
         lines.append(str(history))
+
+    # ------------------------------------------------------
+    # POLICY EVIDENCE
+    # ------------------------------------------------------
 
     lines.extend([
         "",
@@ -194,132 +271,197 @@ def build_factual_report(evidence: dict, analysis: str) -> str:
         "",
     ])
 
-    sources = evidence.get("policy_sources", [])
-    relevant_keywords = {
-    "duplicate": ["duplicate", "receipt"],
-    "split": ["split", "approval threshold"],
-    "transport": ["transport", "travel", "taxi", "fuel"],
-    "meal": ["meal", "food", "restaurant"],
-    "hotel": ["hotel", "accommodation", "lodging"],
-}
+    if not evidence.get("policy_search_performed"):
 
-    active_keywords = set()
+        lines.append("Policy search was not performed.")
 
-    for flag in evidence.get("flags", []):
-        rule = str(flag.get("rule_code", "")).lower()
+    elif not evidence.get("policy_search_successful"):
 
-        for key, keywords in relevant_keywords.items():
-            if key in rule:
-                active_keywords.update(keywords)
-
-    filtered_sources = [
-        source for source in sources
-        if any(
-            keyword in str(source.get("content", "")).lower()
-            for keyword in active_keywords
+        lines.append(
+            "Policy search failed. Policy compliance could not be verified."
         )
-    ]
 
-    sources = filtered_sources or sources
-
-    if sources:
-        for source in sources:
-            lines.extend([
-                f"- Document: {source.get('document')}",
-                f"- Page: {source.get('page')}",
-                f"- Section metadata: {source.get('section')}",
-                f"- Chunk ID: {source.get('chunk_id')}",
-                f"- Retrieved content: {source.get('content')}",
-                "",
-            ])
     else:
-        lines.append("No semantic policy evidence was retrieved.")
+
+        sources = evidence.get("policy_sources", [])
+
+        relevant_keywords = {
+            "duplicate": ["duplicate", "receipt"],
+            "split": ["split", "approval threshold"],
+            "transport": ["transport", "travel", "taxi", "fuel"],
+            "meal": ["meal", "food", "restaurant"],
+            "hotel": ["hotel", "accommodation", "lodging"],
+        }
+
+        active_keywords = set()
+
+        for flag in evidence.get("flags", []):
+
+            rule = str(flag.get("rule_code", "")).lower()
+
+            for key, keywords in relevant_keywords.items():
+
+                if key in rule:
+                    active_keywords.update(keywords)
+
+        filtered_sources = [
+            source
+            for source in sources
+            if any(
+                keyword in str(source.get("content", "")).lower()
+                for keyword in active_keywords
+            )
+        ]
+
+        # If no category-specific match exists, retain retrieved
+        # evidence rather than silently discarding all sources.
+        if filtered_sources:
+            sources = filtered_sources
+
+        if sources:
+
+            for source in sources:
+
+                lines.extend([
+                    f"- Document: {source.get('document')}",
+                    f"- Page: {source.get('page')}",
+                    f"- Section: {source.get('section')}",
+                    f"- Chunk ID: {source.get('chunk_id')}",
+                    f"- Retrieved content: {source.get('content')}",
+                    "",
+                ])
+
+        else:
+
+            lines.append(
+                "Policy search completed, but no semantic policy sources "
+                "were returned."
+            )
+
+    # ------------------------------------------------------
+    # STRUCTURED POLICY RESULTS
+    # ------------------------------------------------------
 
     lines.extend([
         "## 7. Structured Policy Results",
         "",
     ])
-    expense_categories = {
-    str(item.get("category", "")).strip().lower()
-    for item in evidence.get("line_items", [])
-}
 
     structured = dict(evidence.get("structured_policy", {}))
 
-# Keep only policy results relevant to the expense category.
+    expense_categories = {
+        str(item.get("category", "")).strip().lower()
+        for item in evidence.get("line_items", [])
+    }
+
+    # Restrict transport claims to transport-related policy results.
     if "transport" in expense_categories:
+
         structured = {
             key: value
             for key, value in structured.items()
-            if any(word in key.lower() for word in ["transport", "travel"])
+            if any(
+                word in key.lower()
+                for word in ["transport", "travel"]
+            )
         }
 
     if structured:
-        lines.append(json.dumps(structured, indent=2, default=str))
+
+        lines.append(
+            json.dumps(structured, indent=2, default=str)
+        )
+
     else:
-        lines.append("No relevant structured policy results for this expense category.")
+
+        lines.append(
+            "No relevant structured policy results were retrieved."
+        )
+
+    # ------------------------------------------------------
+    # INVESTIGATION FINDINGS
+    # ------------------------------------------------------
 
     lines.extend([
         "",
         "## 8. Investigation Findings and Recommended Action",
         "",
-        analysis.strip() if analysis.strip() else
-        "Further investigation is required. The authorized human controller must make the final decision.",
+        analysis.strip() if analysis.strip() else (
+            "Further investigation is required. "
+            "The authorized human controller must make the final decision."
+        ),
         "",
+    ])
+
+    # ------------------------------------------------------
+    # TOOL SOURCES
+    # ------------------------------------------------------
+
+    lines.extend([
         "## 9. Tool Sources",
         "",
     ])
 
-    source_names = []
-
-    if evidence.get("claim"):
-        source_names.append("get_claim")
-
-    if conversions:
-        source_names.append("convert_expense_to_inr")
-
-    if sources or structured:
-        source_names.append("search_policy")
-
-    if isinstance(history, dict):
-        source_names.append("get_employee_history")
+    source_names = list(dict.fromkeys(
+        item.get("tool_name")
+        for item in evidence.get("_tool_results", [])
+        if item.get("success")
+    ))
 
     if source_names:
-        lines.extend(f"- {name}" for name in source_names)
+
+        lines.extend(
+            f"- {name}" for name in source_names
+        )
+
     else:
+
         lines.append("No successful evidence tools.")
 
     return "\n".join(lines)
 
 
-def build_audit_graph(actor_user_id: int, include_employee_history: bool = False, allow_draft_resolution: bool = False):
+# ==========================================================
+# 3. BUILD AUDIT GRAPH
+# ==========================================================
 
-    tools = get_agent_tools(actor_user_id , include_employee_history=include_employee_history,allow_draft_resolution=allow_draft_resolution)
-    tools_by_name = {tool.name: tool for tool in tools}
+def build_audit_graph(
+    actor_user_id: int,
+    include_employee_history: bool = False,
+    allow_draft_resolution: bool = False,
+):
+
+    tools = get_agent_tools(
+        actor_user_id=actor_user_id,
+        include_employee_history=include_employee_history,
+        allow_draft_resolution=allow_draft_resolution,
+    )
+
+    tools_by_name = {
+        tool.name: tool
+        for tool in tools
+    }
 
     llm_with_tools = get_llm_with_tools(tools)
 
-    def agent_node(state: AuditAgentState):
+    # ======================================================
+    # FINALIZE REPORT
+    # ======================================================
 
-        messages = state.get("messages", [])
+    def finalize_report(
+        state: AuditAgentState,
+        incomplete: bool = False,
+    ):
 
-        response = llm_with_tools.invoke([
-            SystemMessage(content=SYSTEM_PROMPT),
-            *messages,
-        ])
-
-        # If the model requests more tools, continue the graph.
-        if response.tool_calls:
-            return {"messages": [response]}
-
-        # No more tool calls: build a report from verified evidence.
         tool_results = state.get("tool_results", [])
 
         evidence = build_verified_evidence(tool_results)
 
+        evidence["_tool_results"] = tool_results
+
         analysis_prompt = SystemMessage(
             content="""
-            You are SpendGuard's investigation reasoning engine.
+You are SpendGuard's investigation reasoning engine.
 
 Analyze only the verified evidence supplied to you.
 
@@ -327,114 +469,157 @@ Return:
 1. Investigation Findings
 2. Recommended Action
 
-        Rules:
+RULES:
 - Explain why detected flags require investigation.
-- Interpret only the retrieved policy content.
-- Do not invent claim or employee facts.
-- Do not invent amounts, policy sections or approval limits.
-- Do not invent citations or sources.
+- Interpret only retrieved policy content.
+- Never invent facts, amounts, policy limits or citations.
 - A potential duplicate is not proof of fraud.
-- Clearly distinguish verified facts from suspected risks.
-- Do not claim that an expense violates a policy unless
-  retrieved evidence establishes that violation.
+- Clearly separate verified facts from suspected risks.
+- Do not claim a policy violation without supporting policy evidence.
 - Do not apply meal or hotel limits to transport expenses.
-- Mention structured policy limits only when relevant to
-  the expense category being investigated.
-- Do not recommend reviewing employee history if it was
-  not retrieved, unless explicitly requested.
-- If evidence is insufficient, explicitly state what
-  could not be verified.
+- Mention structured policy limits only when relevant to the expense category.
+- Do not claim employee history was reviewed unless retrieved.
+- State what could not be verified when evidence is insufficient.
 - Recommend investigation steps, not automatic decisions.
-- Do not approve or reject the claim.
+- Never approve or reject a claim.
 - Final decisions belong to an authorized human controller.
-- Return plain text with numbered headings and bullet points.
-- Do not return JSON, dictionaries, or code blocks.
-- State only that the receipt hash appears in two claims.
-- Do not claim that duplicate reimbursement occurred unless payment
-  evidence confirms it.
-- Do not repeat policy limits that are irrelevant to the expense.
-- Keep findings concise and separate verified facts from possibilities.
+- Do not return JSON or code blocks.
+- Keep findings concise.
+- Do not claim duplicate reimbursement without payment evidence.
 - Never infer another claim ID from a duplicate count.
-- If a receipt hash appears in multiple claims but their IDs
-  are not retrieved, refer to them as other claims without
-  naming their IDs.
+- If other claim IDs were not retrieved, do not invent or name them.
 """
         )
 
         analysis_message = HumanMessage(
-            content=json.dumps(evidence, indent=2, default=str)
+            content=json.dumps(
+                {
+                    "evidence": evidence,
+                    "investigation_incomplete": incomplete,
+                },
+                indent=2,
+                default=str,
+            )
         )
 
-        analysis_response = llm.invoke([
+        response = llm.invoke([
             analysis_prompt,
             analysis_message,
         ])
 
-        analysis = analysis_response.content
+        analysis = response.content
 
         if not isinstance(analysis, str):
             analysis = str(analysis)
 
-        report = build_factual_report(evidence, analysis)
+        report = build_factual_report(
+            evidence=evidence,
+            analysis=analysis,
+            incomplete=incomplete,
+        )
 
         return {
-            "messages": [AIMessage(content=report)]
+            "messages": [
+                AIMessage(content=report)
+            ]
         }
+
+    # ======================================================
+    # AGENT NODE
+    # ======================================================
+
+    def agent_node(state: AuditAgentState):
+
+        response = llm_with_tools.invoke([
+            SystemMessage(content=SYSTEM_PROMPT),
+            *state.get("messages", []),
+        ])
+
+        if response.tool_calls:
+
+            return {
+                "messages": [response]
+            }
+
+        return finalize_report(state)
+
+    # ======================================================
+    # SEQUENTIAL TOOL EXECUTION
+    # ======================================================
 
     def sequential_tool_node(state: AuditAgentState):
 
         messages = state.get("messages", [])
+
+        if not messages:
+            return {}
+
         last_message = messages[-1]
 
         if not isinstance(last_message, AIMessage):
             return {}
 
-        tool_calls = last_message.tool_calls
-
-        if not tool_calls:
+        if not last_message.tool_calls:
             return {}
 
-        tool_call = tool_calls[0]
+        # Execute one tool at a time.
+        tool_call = last_message.tool_calls[0]
 
         tool_name = tool_call["name"]
         arguments = tool_call.get("args", {})
         tool_call_id = tool_call["id"]
 
-        completed_tools = list(state.get("completed_tools", []))
-        tool_results = list(state.get("tool_results", []))
+        completed_tools = list(
+            state.get("completed_tools", [])
+        )
 
-        tool = tools_by_name.get(tool_name)
+        tool_results = list(
+            state.get("tool_results", [])
+        )
 
-        # Prevent repeating the same successful tool with identical arguments.
         execution_key = json.dumps(
-            {"tool": tool_name, "arguments": arguments},
+            {
+                "tool": tool_name,
+                "arguments": arguments,
+            },
             sort_keys=True,
             default=str,
         )
 
+        tool = tools_by_name.get(tool_name)
+
         if execution_key in completed_tools:
+
             result = {
                 "success": False,
-                "error": "This tool call has already been executed successfully.",
+                "error": (
+                    "This exact tool call was already executed. "
+                    "Use its previous result."
+                ),
             }
 
         elif tool is None:
+
             result = {
                 "success": False,
                 "error": f"Unknown tool: {tool_name}",
             }
 
         else:
+
             try:
+
                 result = tool.invoke(arguments)
 
                 if not isinstance(result, dict):
+
                     result = {
                         "success": True,
                         "result": result,
                     }
 
             except Exception as exc:
+
                 result = {
                     "success": False,
                     "error": str(exc),
@@ -460,15 +645,17 @@ Return:
             tool_call_id=tool_call_id,
         )
 
-        rounds = state.get("tool_rounds", 0) + 1
-
         return {
             "messages": [tool_message],
             "completed_tools": completed_tools,
             "tool_results": tool_results,
-            "tool_rounds": rounds,
+            "tool_rounds": state.get("tool_rounds", 0) + 1,
             "tool_call_count": state.get("tool_call_count", 0) + 1,
         }
+
+    # ======================================================
+    # ROUTING
+    # ======================================================
 
     def route_after_agent(state: AuditAgentState):
 
@@ -486,14 +673,30 @@ Return:
             return END
 
         if state.get("tool_rounds", 0) >= MAX_TOOL_ROUNDS:
-            return END
+            return "finalize"
 
         return "tools"
+
+    # ======================================================
+    # INCOMPLETE INVESTIGATION NODE
+    # ======================================================
+
+    def finalize_node(state: AuditAgentState):
+
+        return finalize_report(
+            state,
+            incomplete=True,
+        )
+
+    # ======================================================
+    # GRAPH CONSTRUCTION
+    # ======================================================
 
     workflow = StateGraph(AuditAgentState)
 
     workflow.add_node("agent", agent_node)
     workflow.add_node("tools", sequential_tool_node)
+    workflow.add_node("finalize", finalize_node)
 
     workflow.add_edge(START, "agent")
 
@@ -502,10 +705,12 @@ Return:
         route_after_agent,
         {
             "tools": "tools",
+            "finalize": "finalize",
             END: END,
         },
     )
 
     workflow.add_edge("tools", "agent")
+    workflow.add_edge("finalize", END)
 
     return workflow.compile()

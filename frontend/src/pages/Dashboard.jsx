@@ -193,10 +193,17 @@ export default function Dashboard() {
             <p>No department spend data available.</p>
           ) : (
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={departments}>
+              <BarChart
+  data={departments}
+  margin={{ top: 20, right: 25, left: 35, bottom: 10 }}
+>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="department" />
-                <YAxis />
+                <YAxis
+  width={90}
+  tick={{ fontSize: 12 }}
+  tickMargin={8}
+/>
                 <Tooltip
                   formatter={(value) => formatCurrency(value)}
                 />

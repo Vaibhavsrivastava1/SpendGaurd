@@ -31,33 +31,78 @@ export default function Login() {
 
   return (
     <main className="login-container">
-      <form onSubmit={handleSubmit} className="login-form">
-        <h1>SpendGuard</h1>
-        <p>Sign in to your account</p>
+      <section className="login-brand-panel">
+        <div className="login-brand">
+          <div className="brand-icon">S</div>
+          <span>SpendGuard</span>
+        </div>
 
-        <label htmlFor="username">Username</label>
-        <input
-          id="username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          required
-        />
+        <div className="brand-content">
+          <span className="brand-tagline">SMARTER EXPENSE MANAGEMENT</span>
+          <h1>
+            Take control of
+            <br />
+            your expenses.
+          </h1>
+          <p>
+            Intelligent expense monitoring, fraud detection, and
+            transparent financial decisions — all in one place.
+          </p>
+        </div>
 
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+        <div className="brand-footer">
+          Expense Intelligence Platform
+        </div>
+      </section>
 
-        {error && <p role="alert" className="error">{error}</p>}
+      <section className="login-form-panel">
+        <form onSubmit={handleSubmit} className="login-form">
+          <div className="login-heading">
+            <h2>Welcome back</h2>
+            <p>Sign in to continue to your account.</p>
+          </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Signing in..." : "Login"}
-        </button>
-      </form>
+          <div className="login-field">
+            <label htmlFor="username">Username</label>
+            <input
+              id="username"
+              type="text"
+              placeholder="Enter your username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
+              required
+            />
+          </div>
+
+          <div className="login-field">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </div>
+
+          {error && (
+            <p role="alert" className="error">
+              {error}
+            </p>
+          )}
+
+          <button type="submit" disabled={loading}>
+            {loading ? "Signing in..." : "Sign in"}
+          </button>
+
+          <p className="login-security-note">
+            Secure access to your expense management workspace.
+          </p>
+        </form>
+      </section>
     </main>
   );
 }

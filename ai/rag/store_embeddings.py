@@ -1,8 +1,7 @@
 
 from sqlalchemy.dialects.postgresql import insert
-
-from backend.database import SessionLocal
-from backend.models.policy_chunk import PolicyChunk
+from database import SessionLocal
+from models.policy_chunk import PolicyChunk
 from ai.rag.ingest import ingest_documents
 
 

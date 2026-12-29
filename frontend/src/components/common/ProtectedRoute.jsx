@@ -5,13 +5,14 @@ import { useAuth } from "../../context/AuthContext";
 export default function ProtectedRoute({ children, allowedRoles }) {
   const { token, user } = useAuth();
 
-  if (!token) {
+  // Not logged in
+  if (!token || !user) {
     return <Navigate to="/login" replace />;
   }
 
+  // Role-based access control
   if (
     allowedRoles &&
-    user?.role &&
     !allowedRoles.includes(user.role)
   ) {
     return <Navigate to="/" replace />;
@@ -19,3 +20,4 @@ export default function ProtectedRoute({ children, allowedRoles }) {
 
   return children;
 }
+

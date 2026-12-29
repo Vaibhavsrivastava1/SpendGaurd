@@ -9,6 +9,8 @@ import FlagQueue from "./pages/FlagQueue";
 import ClaimInvestigation from "./pages/ClaimInvestigation";
 import ControllerDecisions from "./pages/ControllerDecisions";
 
+import AppLayout from "./components/layout/AppLayout";
+
 function AppRoutes() {
   const { token } = useAuth();
 
@@ -19,23 +21,26 @@ function AppRoutes() {
         element={token ? <Navigate to="/" replace /> : <Login />}
       />
 
-      <Route path="/" element={
-        <ProtectedRoute><Dashboard /></ProtectedRoute>
-      } />
+      <Route
+        element={
+          <ProtectedRoute>
+            <AppLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/flags" element={<FlagQueue />} />
+        <Route path="/claims/:claimId" element={<ClaimInvestigation />} />
 
-      <Route path="/flags" element={
-        <ProtectedRoute><FlagQueue /></ProtectedRoute>
-      } />
-
-      <Route path="/claims/:claimId" element={
-        <ProtectedRoute><ClaimInvestigation /></ProtectedRoute>
-      } />
-
-      <Route path="/decisions" element={
-        <ProtectedRoute allowedRoles={["APPROVER"]}>
-          <ControllerDecisions />
-        </ProtectedRoute>
-      } />
+        <Route
+          path="/decisions"
+          element={
+            <ProtectedRoute allowedRoles={["APPROVER"]}>
+              <ControllerDecisions />
+            </ProtectedRoute>
+          }
+        />
+      </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
