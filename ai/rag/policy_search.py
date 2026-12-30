@@ -17,6 +17,12 @@ PER_DIEM_KEYWORDS = {
     "daily allowance",
     "grade limit",
     "city tier",
+       # Additional natural-language variations
+    "hotel reimbursement",
+    "meal reimbursement",
+    "accommodation reimbursement",
+    "reimbursement limit",
+    "reimbursement allowance",
 }
 
 APPROVAL_KEYWORDS = {

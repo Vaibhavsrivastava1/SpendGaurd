@@ -1,11 +1,17 @@
 
 import json
 import requests
+import os
 
 from ai.rag.policy_search import search_policy
 
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
+OLLAMA_BASE_URL = os.getenv(
+    "OLLAMA_BASE_URL",
+    "http://localhost:11434"
+).rstrip("/")
+
+OLLAMA_URL = f"{OLLAMA_BASE_URL}/api/chat"
 MODEL_NAME = "qwen3:1.7b"
 
 

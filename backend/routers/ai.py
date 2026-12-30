@@ -9,6 +9,8 @@ from langchain_core.messages import HumanMessage
 from models import User, Claim
 from dependencies import get_current_user, get_db
 from ai.agent.graph import build_audit_graph
+from ai.rag.policy_search import search_policy
+from ai.rag.answer_generator import generate_policy_answer
 
 
 logger = logging.getLogger(__name__)
@@ -35,6 +37,23 @@ class InvestigationRequest(BaseModel):
 
     include_employee_history: bool = False
     allow_draft_resolution: bool = False
+
+class PolicyChatRequest(BaseModel):
+    question: str = Field(
+        min_length=3,
+        max_length=1000
+    )
+    grade: str | None = None
+    city_tier: str | None = None
+    amount_inr: float | None = Field(
+        default=None,
+        gt=0
+    )
+    top_k: int = Field(
+        default=5,
+        ge=1,
+        le=20
+    )    
 
 
 @router.post("/investigate/{claim_id}")
@@ -173,3 +192,48 @@ def investigate_claim(
             status_code=500,
             detail="AI investigation failed. Check server logs."
         )
+
+
+@router.post("/policy-chat")
+def policy_chat(
+    request: PolicyChatRequest,
+    current_user: User = Depends(get_current_user)
+):
+    try:
+        # Retrieve relevant structured and semantic policy evidence.
+        evidence = search_policy(
+            query=request.question,
+            grade=request.grade,
+            city_tier=request.city_tier,
+            amount_inr=request.amount_inr,
+            top_k=request.top_k
+        )
+
+        # Generate an answer using only the retrieved evidence.
+        result = generate_policy_answer(
+            query=request.question,
+            evidence=evidence
+        )
+
+        return {
+            "success": True,
+            "question": request.question,
+            "answer": result.get("answer", ""),
+            "citations": result.get("citations", [])
+        }
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc)
+        )
+
+    except Exception:
+        logger.exception("Policy chat failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Policy assistant failed. Check server logs."
+        )
+    
+    

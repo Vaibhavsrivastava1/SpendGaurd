@@ -8,6 +8,8 @@ import Dashboard from "./pages/Dashboard";
 import FlagQueue from "./pages/FlagQueue";
 import ClaimInvestigation from "./pages/ClaimInvestigation";
 import ControllerDecisions from "./pages/ControllerDecisions";
+import PolicyAssistant from "./pages/PolicyAssistant";
+
 
 import AppLayout from "./components/layout/AppLayout";
 
@@ -31,6 +33,7 @@ function AppRoutes() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/flags" element={<FlagQueue />} />
         <Route path="/claims/:claimId" element={<ClaimInvestigation />} />
+        <Route path="/policy-assistant" element={<PolicyAssistant />} />
 
         <Route
           path="/decisions"

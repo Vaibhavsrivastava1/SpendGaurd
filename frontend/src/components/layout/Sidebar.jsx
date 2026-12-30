@@ -10,6 +10,7 @@ export default function Sidebar() {
     { label: "Dashboard", path: "/", roles: ["USER", "APPROVER"] },
     { label: "Flag Queue", path: "/flags", roles: ["USER", "APPROVER"] },
     { label: "Decisions", path: "/decisions", roles: ["APPROVER"] },
+    { label: "Policy Assistant", path: "/policy-assistant", roles: ["USER", "APPROVER"] },
   ];
 
   function handleLogout() {
